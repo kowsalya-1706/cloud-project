@@ -1,0 +1,153 @@
+{% extends 'base.html' %}
+{% block title %}Call with {{ other_user.username }}{% endblock %}
+
+{% block content %}
+<div class="min-h-screen bg-gray-900 flex flex-col items-center justify-center p-4">
+
+  <div class="w-full max-w-4xl">
+    <div class="flex items-center justify-between mb-4">
+      <h1 class="text-white text-xl font-semibold">
+        {% if call_type == 'voice' %}🎙️{% else %}🎥{% endif %}
+        Call with {{ other_user.username }}
+      </h1>
+      <span id="call-status" class="text-yellow-400 text-sm">⏳ Waiting for other person...</span>
+    </div>
+
+    <!-- Video area -->
+    <div class="relative bg-black rounded-2xl overflow-hidden mb-4" style="height: 480px;">
+      <video id="remoteVideo" autoplay playsinline
+        class="w-full h-full object-cover"></video>
+      <video id="localVideo" autoplay playsinline muted
+        class="absolute bottom-4 right-4 w-40 h-28 rounded-xl border-2 border-white object-cover shadow-lg"></video>
+      {% if call_type == 'voice' %}
+      <div class="absolute inset-0 flex items-center justify-center">
+        <div class="text-center text-white">
+          <div class="text-8xl mb-4">🎙️</div>
+          <p class="text-2xl font-bold">{{ other_user.username }}</p>
+          <p class="text-gray-400 mt-2" id="voice-status">Connecting...</p>
+        </div>
+      </div>
+      {% endif %}
+    </div>
+
+    <!-- Controls -->
+    <div class="flex items-center justify-center gap-4">
+      <button id="toggleMic"
+        class="bg-gray-700 hover:bg-gray-600 text-white w-14 h-14 rounded-full text-xl transition">
+        🎙️
+      </button>
+      {% if call_type == 'video' %}
+      <button id="toggleCam"
+        class="bg-gray-700 hover:bg-gray-600 text-white w-14 h-14 rounded-full text-xl transition">
+        📷
+      </button>
+      {% endif %}
+      <button id="endCall"
+        class="bg-red-600 hover:bg-red-700 text-white w-16 h-16 rounded-full text-2xl transition shadow-lg">
+        📵
+      </button>
+    </div>
+  </div>
+</div>
+
+<script>
+const roomName = "{{ room_name }}";
+const callType = "{{ call_type }}";
+const wsUrl = `ws://${window.location.host}/ws/call/${roomName}/`;
+const socket = new WebSocket(wsUrl);
+
+let localStream, peerConnection;
+const config = { iceServers: [{ urls: 'stun:stun.l.google.com:19302' }] };
+
+async function startCall() {
+  try {
+    const constraints = callType === 'voice'
+      ? { audio: true, video: false }
+      : { audio: true, video: true };
+
+    localStream = await navigator.mediaDevices.getUserMedia(constraints);
+    if (callType !== 'voice') {
+      document.getElementById('localVideo').srcObject = localStream;
+    }
+    createPeer();
+  } catch(e) {
+    alert('Could not access camera/mic: ' + e.message);
+  }
+}
+
+function createPeer() {
+  peerConnection = new RTCPeerConnection(config);
+  localStream.getTracks().forEach(t => peerConnection.addTrack(t, localStream));
+
+  peerConnection.ontrack = e => {
+    document.getElementById('remoteVideo').srcObject = e.streams[0];
+    document.getElementById('call-status').textContent = '🟢 Connected';
+    document.getElementById('call-status').className = 'text-green-400 text-sm';
+    if (callType === 'voice') {
+      document.getElementById('voice-status').textContent = 'Connected';
+    }
+  };
+
+  peerConnection.onicecandidate = e => {
+    if (e.candidate) {
+      socket.send(JSON.stringify({ type: 'candidate', candidate: e.candidate }));
+    }
+  };
+}
+
+socket.onopen = async () => {
+  await startCall();
+  // First person to connect creates the offer
+  setTimeout(async () => {
+    if (!peerConnection) return;
+    try {
+      const offer = await peerConnection.createOffer();
+      await peerConnection.setLocalDescription(offer);
+      socket.send(JSON.stringify({ type: 'offer', offer }));
+    } catch(e) {}
+  }, 1000);
+};
+
+socket.onmessage = async e => {
+  const msg = JSON.parse(e.data);
+
+  if (msg.type === 'offer') {
+    if (!peerConnection) createPeer();
+    await peerConnection.setRemoteDescription(new RTCSessionDescription(msg.offer));
+    const answer = await peerConnection.createAnswer();
+    await peerConnection.setLocalDescription(answer);
+    socket.send(JSON.stringify({ type: 'answer', answer }));
+  }
+  else if (msg.type === 'answer') {
+    await peerConnection.setRemoteDescription(new RTCSessionDescription(msg.answer));
+  }
+  else if (msg.type === 'candidate') {
+    try {
+      await peerConnection.addIceCandidate(new RTCIceCandidate(msg.candidate));
+    } catch(e) {}
+  }
+};
+
+// Controls
+document.getElementById('toggleMic').onclick = () => {
+  const track = localStream.getAudioTracks()[0];
+  track.enabled = !track.enabled;
+  document.getElementById('toggleMic').textContent = track.enabled ? '🎙️' : '🔇';
+};
+
+{% if call_type == 'video' %}
+document.getElementById('toggleCam').onclick = () => {
+  const track = localStream.getVideoTracks()[0];
+  track.enabled = !track.enabled;
+  document.getElementById('toggleCam').textContent = track.enabled ? '📷' : '🚫';
+};
+{% endif %}
+
+document.getElementById('endCall').onclick = () => {
+  if (localStream) localStream.getTracks().forEach(t => t.stop());
+  if (peerConnection) peerConnection.close();
+  socket.close();
+  window.location.href = '/chat/{{ other_user.username }}/';
+};
+</script>
+{% endblock %}

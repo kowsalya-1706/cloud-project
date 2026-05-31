@@ -1,0 +1,83 @@
+{% extends 'base.html' %}
+{% block title %}My Requests{% endblock %}
+
+{% block content %}
+<div class="min-h-screen bg-gradient-to-br from-slate-50 to-blue-50 py-10 px-4">
+  <div class="max-w-4xl mx-auto">
+
+    <h1 class="text-3xl font-bold text-gray-800 mb-8">🤝 My Requests</h1>
+
+    <!-- Received -->
+    <div class="mb-10">
+      <h2 class="text-lg font-semibold text-gray-700 mb-4">📥 Received</h2>
+      {% if received %}
+      <div class="space-y-4">
+        {% for req in received %}
+        <div class="bg-white rounded-2xl border border-gray-100 shadow-sm p-5 flex items-center justify-between flex-wrap gap-4">
+          <div class="flex items-center gap-4">
+            <div class="w-10 h-10 bg-indigo-100 rounded-full flex items-center justify-center text-indigo-600 font-bold">
+              {{ req.sender.username|first|upper }}
+            </div>
+            <div>
+              <p class="font-semibold text-gray-800">{{ req.sender.username }}</p>
+              <p class="text-xs text-gray-400">{{ req.sender.profile.skills_offered|truncatechars:50 }}</p>
+            </div>
+          </div>
+          {% if req.status == 'pending' %}
+          <div class="flex gap-2">
+            <a href="{% url 'users:respond_request' req.id 'accept' %}"
+              class="bg-green-100 hover:bg-green-200 text-green-700 px-4 py-2 rounded-xl text-sm font-medium transition">
+              ✅ Accept
+            </a>
+            <a href="{% url 'users:respond_request' req.id 'reject' %}"
+              class="bg-red-100 hover:bg-red-200 text-red-600 px-4 py-2 rounded-xl text-sm font-medium transition">
+              ❌ Reject
+            </a>
+          </div>
+          {% elif req.status == 'accepted' %}
+          <span class="bg-green-100 text-green-600 px-4 py-2 rounded-xl text-sm font-medium">✅ Accepted</span>
+          {% else %}
+          <span class="bg-red-100 text-red-500 px-4 py-2 rounded-xl text-sm font-medium">❌ Rejected</span>
+          {% endif %}
+        </div>
+        {% endfor %}
+      </div>
+      {% else %}
+      <p class="text-gray-400 italic">No requests received yet.</p>
+      {% endif %}
+    </div>
+
+    <!-- Sent -->
+    <div>
+      <h2 class="text-lg font-semibold text-gray-700 mb-4">📤 Sent</h2>
+      {% if sent %}
+      <div class="space-y-4">
+        {% for req in sent %}
+        <div class="bg-white rounded-2xl border border-gray-100 shadow-sm p-5 flex items-center justify-between flex-wrap gap-4">
+          <div class="flex items-center gap-4">
+            <div class="w-10 h-10 bg-purple-100 rounded-full flex items-center justify-center text-purple-600 font-bold">
+              {{ req.receiver.username|first|upper }}
+            </div>
+            <div>
+              <p class="font-semibold text-gray-800">{{ req.receiver.username }}</p>
+              <p class="text-xs text-gray-400">{{ req.receiver.profile.skills_offered|truncatechars:50 }}</p>
+            </div>
+          </div>
+          {% if req.status == 'pending' %}
+          <span class="bg-yellow-100 text-yellow-600 px-4 py-2 rounded-xl text-sm font-medium">⏳ Pending</span>
+          {% elif req.status == 'accepted' %}
+          <span class="bg-green-100 text-green-600 px-4 py-2 rounded-xl text-sm font-medium">✅ Accepted</span>
+          {% else %}
+          <span class="bg-red-100 text-red-500 px-4 py-2 rounded-xl text-sm font-medium">❌ Rejected</span>
+          {% endif %}
+        </div>
+        {% endfor %}
+      </div>
+      {% else %}
+      <p class="text-gray-400 italic">No requests sent yet.</p>
+      {% endif %}
+    </div>
+
+  </div>
+</div>
+{% endblock %}

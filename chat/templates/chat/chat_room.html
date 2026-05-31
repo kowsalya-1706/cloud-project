@@ -1,0 +1,112 @@
+{% extends 'base.html' %}
+
+{% block title %}Chat with {{ other_user.username }}{% endblock %}
+
+{% block content %}
+<div class="min-h-screen bg-gradient-to-br from-slate-50 to-blue-50 py-6 px-4">
+  <div class="max-w-2xl mx-auto flex flex-col h-[85vh]">
+
+    <!-- Header -->
+    <div class="bg-white rounded-t-2xl border border-gray-100 shadow-sm p-4 flex items-center gap-4">
+      <a href="{% url 'chat:inbox' %}" class="text-gray-400 hover:text-gray-600 transition">←</a>
+      <div class="w-10 h-10 rounded-full bg-gradient-to-br from-blue-400 to-indigo-500 flex items-center justify-center text-white font-bold">
+        {{ other_user.username|first|upper }}
+      </div>
+      <div>
+        <p class="font-semibold text-gray-800">{{ other_user.username }}</p>
+        <p class="text-xs text-green-500">● Online</p>
+      </div>
+    </div>
+
+    <!-- Messages -->
+    <div id="messages" class="flex-1 bg-white border-x border-gray-100 overflow-y-auto p-4 space-y-3">
+      {% for msg in messages %}
+        <div class="flex {% if msg.sender == request.user %}justify-end{% else %}justify-start{% endif %}">
+          <div class="max-w-xs px-4 py-2.5 rounded-2xl text-sm
+            {% if msg.sender == request.user %}
+              bg-blue-600 text-white rounded-br-sm
+            {% else %}
+              bg-gray-100 text-gray-800 rounded-bl-sm
+            {% endif %}">
+            <p>{{ msg.content }}</p>
+            <p class="text-xs mt-1 opacity-60">{{ msg.timestamp|date:"H:i" }}</p>
+          </div>
+        </div>
+      {% empty %}
+        <div class="text-center text-gray-300 text-sm py-10">No messages yet. Say hello! 👋</div>
+      {% endfor %}
+    </div>
+
+    <!-- Input -->
+    <div class="bg-white rounded-b-2xl border border-t-0 border-gray-100 shadow-sm p-4">
+      <div class="flex gap-3">
+  <input type="text" id="messageInput" placeholder="Type a message..."
+    class="flex-1 border border-gray-200 rounded-xl px-4 py-2.5 text-sm focus:outline-none focus:ring-2 focus:ring-blue-400" />
+  
+  <a href="{% url 'files:send_file' other_user.username %}"
+    class="bg-gray-100 hover:bg-gray-200 text-gray-600 px-4 py-2.5 rounded-xl text-sm font-medium transition flex-shrink-0">
+    📎 File
+  </a>
+
+  <a href="{% url 'videocall:call_room' other_user.username %}?type=video"
+    class="bg-blue-100 hover:bg-blue-200 text-blue-600 px-4 py-2.5 rounded-xl text-sm font-medium transition flex-shrink-0">
+    🎥 Video
+  </a>
+
+  <a href="{% url 'videocall:call_room' other_user.username %}?type=voice"
+    class="bg-green-100 hover:bg-green-200 text-green-600 px-4 py-2.5 rounded-xl text-sm font-medium transition flex-shrink-0">
+    🎙️ Voice
+  </a>
+
+  <button onclick="sendMessage()"
+    class="bg-blue-600 hover:bg-blue-700 text-white px-5 py-2.5 rounded-xl text-sm font-medium transition">
+    Send
+  </button>
+</div>
+    </div>
+
+  </div>
+</div>
+
+<script>
+  const roomName = "{{ room_name }}";
+  const currentUser = "{{ request.user.username }}";
+  const otherUser = "{{ other_user.username }}";
+
+  const ws = new WebSocket(`ws://${window.location.host}/ws/chat/${roomName}/`);
+
+  ws.onmessage = function(e) {
+    const data = JSON.parse(e.data);
+    appendMessage(data.message, data.sender, data.timestamp);
+  };
+
+  function sendMessage() {
+    const input = document.getElementById('messageInput');
+    const message = input.value.trim();
+    if (!message) return;
+    ws.send(JSON.stringify({ message: message, receiver: otherUser }));
+    input.value = '';
+  }
+
+  document.getElementById('messageInput').addEventListener('keypress', function(e) {
+    if (e.key === 'Enter') sendMessage();
+  });
+
+  function appendMessage(message, sender, timestamp) {
+    const div = document.getElementById('messages');
+    const isMe = sender === currentUser;
+    div.innerHTML += `
+      <div class="flex ${isMe ? 'justify-end' : 'justify-start'}">
+        <div class="max-w-xs px-4 py-2.5 rounded-2xl text-sm ${isMe ? 'bg-blue-600 text-white rounded-br-sm' : 'bg-gray-100 text-gray-800 rounded-bl-sm'}">
+          <p>${message}</p>
+          <p class="text-xs mt-1 opacity-60">${timestamp}</p>
+        </div>
+      </div>`;
+    div.scrollTop = div.scrollHeight;
+  }
+
+  // Scroll to bottom on load
+  const msgs = document.getElementById('messages');
+  msgs.scrollTop = msgs.scrollHeight;
+</script>
+{% endblock %}

@@ -1,0 +1,130 @@
+{% extends 'base.html' %}
+{% load custom_filters %}
+{% block title %}My Skill Matches{% endblock %}
+
+{% block content %}
+<div class="min-h-screen bg-gradient-to-br from-slate-50 to-blue-50 py-10 px-4">
+  <div class="max-w-5xl mx-auto">
+
+    <div class="flex items-center justify-between mb-8">
+      <div>
+        <h1 class="text-3xl font-bold text-gray-800">✨ Skill Matches</h1>
+        <p class="text-gray-400 mt-1">People who match your learning goals</p>
+      </div>
+      <a href="{% url 'users:advanced_search' %}"
+        class="bg-gray-100 hover:bg-gray-200 text-gray-600 px-5 py-2.5 rounded-xl text-sm font-medium transition">
+        🔍 Search
+      </a>
+    </div>
+
+    {% if not skills_wanted and not skills_offered %}
+    <div class="bg-yellow-50 border border-yellow-200 rounded-2xl p-6 mb-8">
+      <p class="text-yellow-700 font-medium">⚠️ Add your skills to your profile to get matches!</p>
+      <a href="{% url 'users:profile' %}" class="text-indigo-600 text-sm mt-2 inline-block hover:underline">
+        Update Profile →
+      </a>
+    </div>
+    {% endif %}
+
+    {% if matches %}
+    <div class="grid sm:grid-cols-2 gap-5">
+      {% for match in matches %}
+      <div class="bg-white rounded-2xl border border-gray-100 shadow-sm p-6 hover:shadow-md transition">
+
+        <!-- Match Score -->
+        <div class="flex items-start justify-between mb-4">
+          <div class="flex items-center gap-3">
+            <div class="w-12 h-12 bg-gradient-to-br from-indigo-400 to-purple-500 rounded-full flex items-center justify-center text-white font-bold text-lg">
+              {{ match.user.username|first|upper }}
+            </div>
+            <div>
+              <p class="font-semibold text-gray-800">{{ match.user.username }}</p>
+              {% if match.profile.location %}
+              <p class="text-xs text-gray-400">📍 {{ match.profile.location }}</p>
+              {% endif %}
+            </div>
+          </div>
+          <!-- Score Badge -->
+          <div class="text-center">
+            <div class="text-2xl font-bold
+              {% if match.score >= 70 %}text-green-500
+              {% elif match.score >= 40 %}text-yellow-500
+              {% else %}text-blue-500{% endif %}">
+              {{ match.score }}%
+            </div>
+            <div class="text-xs text-gray-400">match</div>
+          </div>
+        </div>
+
+        <!-- Score Bar -->
+        <div class="w-full bg-gray-100 rounded-full h-1.5 mb-4">
+          <div class="h-1.5 rounded-full
+            {% if match.score >= 70 %}bg-green-400
+            {% elif match.score >= 40 %}bg-yellow-400
+            {% else %}bg-blue-400{% endif %}"
+            style="width: {{ match.score }}%"></div>
+        </div>
+
+        {% if match.they_can_teach %}
+        <div class="mb-2">
+          <p class="text-xs font-medium text-gray-500 mb-1">They can teach you:</p>
+          <div class="flex flex-wrap gap-1">
+            {% for skill in match.they_can_teach %}
+            <span class="bg-green-100 text-green-700 text-xs px-2 py-0.5 rounded-full">{{ skill }}</span>
+            {% endfor %}
+          </div>
+        </div>
+        {% endif %}
+
+        {% if match.i_can_teach %}
+        <div class="mb-4">
+          <p class="text-xs font-medium text-gray-500 mb-1">You can teach them:</p>
+          <div class="flex flex-wrap gap-1">
+            {% for skill in match.i_can_teach %}
+            <span class="bg-blue-100 text-blue-700 text-xs px-2 py-0.5 rounded-full">{{ skill }}</span>
+            {% endfor %}
+          </div>
+        </div>
+        {% endif %}
+
+        <div class="flex gap-2">
+          <a href="{% url 'users:profile_username' match.user.username %}"
+            class="flex-1 text-center bg-gray-100 hover:bg-gray-200 text-gray-600 py-2 rounded-xl text-sm transition">
+            👤 Profile
+          </a>
+          {% if sent_map|get_item:match.user.id == 'accepted' %}
+          <a href="{% url 'chat:chat_room' match.user.username %}"
+            class="flex-1 text-center bg-green-100 text-green-600 py-2 rounded-xl text-sm">
+            💬 Chat
+          </a>
+          {% elif sent_map|get_item:match.user.id == 'pending' %}
+          <span class="flex-1 text-center bg-yellow-100 text-yellow-600 py-2 rounded-xl text-sm">
+            ⏳ Pending
+          </span>
+          {% else %}
+          <a href="{% url 'users:send_request' match.user.id %}"
+            class="flex-1 text-center bg-indigo-600 hover:bg-indigo-700 text-white py-2 rounded-xl text-sm transition">
+            🤝 Connect
+          </a>
+          {% endif %}
+        </div>
+
+      </div>
+      {% endfor %}
+    </div>
+
+    {% else %}
+    <div class="text-center py-20">
+      <div class="text-6xl mb-4">✨</div>
+      <h3 class="text-xl font-semibold text-gray-500">No matches yet</h3>
+      <p class="text-gray-400 mt-2">Update your profile with skills you offer and want to learn!</p>
+      <a href="{% url 'users:profile' %}"
+        class="mt-4 inline-block bg-indigo-600 text-white px-6 py-2.5 rounded-xl text-sm font-medium">
+        Update Profile →
+      </a>
+    </div>
+    {% endif %}
+
+  </div>
+</div>
+{% endblock %}

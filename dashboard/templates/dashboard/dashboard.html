@@ -1,0 +1,141 @@
+{% extends 'base.html' %}
+{% block title %}Dashboard{% endblock %}
+
+{% block content %}
+<div class="min-h-screen bg-gradient-to-br from-slate-50 to-blue-50 py-10 px-4">
+  <div class="max-w-6xl mx-auto">
+
+    <!-- Header -->
+    <div class="mb-8">
+      <h1 class="text-3xl font-bold text-gray-800">👋 Welcome back, {{ request.user.username }}!</h1>
+      <p class="text-gray-400 mt-1">Here's your SkillSwap activity overview</p>
+    </div>
+
+    <!-- Stats Grid -->
+    <div class="grid grid-cols-2 md:grid-cols-4 gap-4 mb-8">
+      <div class="bg-white rounded-2xl border border-gray-100 shadow-sm p-5 text-center">
+        <div class="text-3xl font-bold text-indigo-600">{{ total_connections }}</div>
+        <div class="text-sm text-gray-500 mt-1">🤝 Connections</div>
+      </div>
+      <div class="bg-white rounded-2xl border border-gray-100 shadow-sm p-5 text-center">
+        <div class="text-3xl font-bold text-blue-600">{{ total_messages }}</div>
+        <div class="text-sm text-gray-500 mt-1">💬 Messages</div>
+      </div>
+      <div class="bg-white rounded-2xl border border-gray-100 shadow-sm p-5 text-center">
+        <div class="text-3xl font-bold text-green-600">{{ total_files_sent }}</div>
+        <div class="text-sm text-gray-500 mt-1">📎 Files Sent</div>
+      </div>
+      <div class="bg-white rounded-2xl border border-gray-100 shadow-sm p-5 text-center">
+        <div class="text-3xl font-bold text-purple-600">{{ total_notes }}</div>
+        <div class="text-sm text-gray-500 mt-1">📝 Notes</div>
+      </div>
+    </div>
+
+    <div class="grid md:grid-cols-3 gap-6">
+
+      <!-- Recent Activity -->
+      <div class="md:col-span-2 bg-white rounded-2xl border border-gray-100 shadow-sm p-6">
+        <h2 class="font-semibold text-gray-700 mb-4">🕐 Recent Activity</h2>
+        {% if recent_activity %}
+        <div class="space-y-3">
+          {% for notif in recent_activity %}
+          <div class="flex items-start gap-3 p-3 rounded-xl hover:bg-gray-50 transition">
+            <div class="text-xl">
+              {% if notif.notif_type == 'message' %}💬
+              {% elif notif.notif_type == 'request' %}🤝
+              {% elif notif.notif_type == 'file' %}📎
+              {% elif notif.notif_type == 'note' %}📝
+              {% elif notif.notif_type == 'accepted' %}✅
+              {% endif %}
+            </div>
+            <div>
+              <p class="text-sm text-gray-700">{{ notif.message }}</p>
+              <p class="text-xs text-gray-400 mt-0.5">{{ notif.created_at|timesince }} ago</p>
+            </div>
+          </div>
+          {% endfor %}
+        </div>
+        {% else %}
+        <p class="text-gray-400 italic text-sm">No activity yet.</p>
+        {% endif %}
+      </div>
+
+      <!-- Right Column -->
+      <div class="space-y-6">
+
+        <!-- Pending Requests -->
+        <div class="bg-white rounded-2xl border border-gray-100 shadow-sm p-6">
+          <h2 class="font-semibold text-gray-700 mb-4">⏳ Pending Requests</h2>
+          <div class="space-y-3">
+            <div class="flex items-center justify-between">
+              <span class="text-sm text-gray-600">Received</span>
+              <span class="bg-yellow-100 text-yellow-700 text-xs font-bold px-3 py-1 rounded-full">
+                {{ pending_received }}
+              </span>
+            </div>
+            <div class="flex items-center justify-between">
+              <span class="text-sm text-gray-600">Sent</span>
+              <span class="bg-blue-100 text-blue-700 text-xs font-bold px-3 py-1 rounded-full">
+                {{ pending_sent }}
+              </span>
+            </div>
+          </div>
+          {% if pending_received > 0 %}
+          <a href="{% url 'users:requests' %}"
+            class="mt-4 block text-center bg-indigo-50 hover:bg-indigo-100 text-indigo-600 py-2 rounded-xl text-sm font-medium transition">
+            View Requests →
+          </a>
+          {% endif %}
+        </div>
+
+        <!-- Top Connections -->
+        <div class="bg-white rounded-2xl border border-gray-100 shadow-sm p-6">
+          <h2 class="font-semibold text-gray-700 mb-4">🌟 Top Connections</h2>
+          {% if top_contacts %}
+          <div class="space-y-3">
+            {% for item in top_contacts %}
+            <div class="flex items-center justify-between">
+              <div class="flex items-center gap-2">
+                <div class="w-8 h-8 bg-indigo-100 rounded-full flex items-center justify-center text-indigo-600 font-bold text-xs">
+                  {{ item.user.username|first|upper }}
+                </div>
+                <span class="text-sm text-gray-700">{{ item.user.username }}</span>
+              </div>
+              <span class="text-xs text-gray-400">{{ item.messages }} msgs</span>
+            </div>
+            {% endfor %}
+          </div>
+          {% else %}
+          <p class="text-gray-400 italic text-sm">No connections yet.</p>
+          {% endif %}
+        </div>
+
+        <!-- Quick Actions -->
+        <div class="bg-white rounded-2xl border border-gray-100 shadow-sm p-6">
+          <h2 class="font-semibold text-gray-700 mb-4">⚡ Quick Actions</h2>
+          <div class="space-y-2">
+            <a href="{% url 'users:browse' %}"
+              class="block text-center bg-indigo-600 hover:bg-indigo-700 text-white py-2.5 rounded-xl text-sm font-medium transition">
+              🔍 Browse Skills
+            </a>
+            <a href="{% url 'notes:create_note' %}"
+              class="block text-center bg-gray-100 hover:bg-gray-200 text-gray-700 py-2.5 rounded-xl text-sm font-medium transition">
+              📝 New Note
+            </a>
+            <a href="{% url 'files:my_files' %}"
+              class="block text-center bg-gray-100 hover:bg-gray-200 text-gray-700 py-2.5 rounded-xl text-sm font-medium transition">
+              📁 My Files
+            </a>
+            <a href="{% url 'chat:inbox' %}"
+              class="block text-center bg-gray-100 hover:bg-gray-200 text-gray-700 py-2.5 rounded-xl text-sm font-medium transition">
+              💬 Messages
+            </a>
+          </div>
+        </div>
+
+      </div>
+    </div>
+
+  </div>
+</div>
+{% endblock %}

@@ -1,0 +1,98 @@
+{% extends 'base.html' %}
+{% load custom_filters %}
+{% block title %}SkillSwap — Learn by Sharing{% endblock %}
+
+{% block content %}
+{% if user.is_authenticated %}
+<div class="min-h-screen bg-gray-950 text-white">
+  <div class="relative overflow-hidden bg-gradient-to-br from-violet-900 via-indigo-900 to-gray-900 px-6 py-20">
+    <div class="relative z-10 max-w-5xl mx-auto text-center">
+      <h1 class="text-5xl md:text-7xl font-black mb-6 leading-tight">
+        What are you<br/>
+        <span class="bg-gradient-to-r from-violet-400 to-pink-400 bg-clip-text text-transparent">swapping today?</span>
+      </h1>
+      <p class="text-gray-300 text-xl mb-10 max-w-xl mx-auto">Hello, {{ user.username }}! Your next skill is one connection away.</p>
+      <div class="flex justify-center gap-4 flex-wrap">
+        <a href="/browse/" class="bg-violet-500 hover:bg-violet-400 text-white font-bold px-8 py-4 rounded-2xl text-lg transition shadow-lg">🔍 Browse Skills</a>
+        <a href="/matches/" class="bg-white bg-opacity-10 hover:bg-opacity-20 border border-white border-opacity-20 text-white font-bold px-8 py-4 rounded-2xl text-lg transition">✨ My Matches</a>
+      </div>
+    </div>
+  </div>
+  <div class="bg-gray-950 px-6 py-16">
+    <div class="max-w-6xl mx-auto">
+      <p class="text-gray-500 uppercase tracking-widest text-xs font-semibold mb-8 text-center">Jump back in</p>
+      <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-5">
+        <a href="/chat/" class="bg-gradient-to-br from-violet-600 to-indigo-700 rounded-3xl p-6 hover:scale-[1.02] transition shadow-xl">
+          <div class="text-5xl mb-4">💬</div>
+          <h3 class="text-xl font-bold text-white mb-1">Messages</h3>
+          <p class="text-indigo-200 text-sm">Continue conversations with your skill partners</p>
+        </a>
+        <a href="/browse/" class="bg-gradient-to-br from-pink-600 to-rose-700 rounded-3xl p-6 hover:scale-[1.02] transition shadow-xl">
+          <div class="text-5xl mb-4">🔍</div>
+          <h3 class="text-xl font-bold text-white mb-1">Discover</h3>
+          <p class="text-pink-200 text-sm">Find people with the skills you want to learn</p>
+        </a>
+        <a href="/notes/" class="bg-gradient-to-br from-amber-500 to-orange-600 rounded-3xl p-6 hover:scale-[1.02] transition shadow-xl">
+          <div class="text-5xl mb-4">📝</div>
+          <h3 class="text-xl font-bold text-white mb-1">Notes</h3>
+          <p class="text-orange-100 text-sm">Share and access your learning notes</p>
+        </a>
+        <a href="/files/" class="bg-gradient-to-br from-emerald-600 to-teal-700 rounded-3xl p-6 hover:scale-[1.02] transition shadow-xl">
+          <div class="text-5xl mb-4">📁</div>
+          <h3 class="text-xl font-bold text-white mb-1">Files</h3>
+          <p class="text-emerald-100 text-sm">Share documents and learning materials</p>
+        </a>
+        <a href="/requests/" class="bg-gradient-to-br from-sky-600 to-blue-700 rounded-3xl p-6 hover:scale-[1.02] transition shadow-xl">
+          <div class="text-5xl mb-4">🤝</div>
+          <h3 class="text-xl font-bold text-white mb-1">Requests</h3>
+          <p class="text-sky-100 text-sm">Manage your incoming and outgoing connections</p>
+        </a>
+        <a href="/profile/" class="bg-gradient-to-br from-purple-600 to-fuchsia-700 rounded-3xl p-6 hover:scale-[1.02] transition shadow-xl">
+          <div class="text-5xl mb-4">✏️</div>
+          <h3 class="text-xl font-bold text-white mb-1">My Profile</h3>
+          <p class="text-fuchsia-100 text-sm">Update your skills and bio</p>
+        </a>
+      </div>
+    </div>
+  </div>
+  <div class="bg-gray-900 border-t border-gray-800 px-6 py-8">
+    <div class="max-w-6xl mx-auto flex flex-col md:flex-row items-center justify-between gap-4">
+      <p class="text-gray-400 text-sm">Want a full overview of your activity?</p>
+      <a href="/dashboard/" class="bg-gray-800 hover:bg-gray-700 text-white font-semibold px-6 py-3 rounded-xl transition border border-gray-700">📊 Go to Dashboard →</a>
+    </div>
+  </div>
+</div>
+{% else %}
+<div class="min-h-screen">
+  <div class="bg-gradient-to-br from-indigo-600 via-purple-600 to-pink-500 text-white py-28 px-4 text-center">
+    <div class="max-w-4xl mx-auto">
+      <h1 class="text-5xl md:text-7xl font-extrabold mb-6 leading-tight">
+        Learn anything.<br/><span class="text-yellow-300">Teach everything.</span>
+      </h1>
+      <p class="text-indigo-100 text-xl mb-10 max-w-2xl mx-auto">Connect with people who have the skills you want. Share what you know. Grow together — for free.</p>
+      <div class="flex justify-center gap-4 flex-wrap">
+        <a href="/register/" class="bg-white text-indigo-600 font-bold px-8 py-4 rounded-2xl text-lg hover:shadow-2xl transition">🎓 Start Learning Free</a>
+        <a href="/browse/" class="border-2 border-white text-white font-bold px-8 py-4 rounded-2xl text-lg hover:bg-white hover:text-indigo-600 transition">Browse Skills →</a>
+      </div>
+    </div>
+  </div>
+  <div class="bg-white py-20 px-4">
+    <div class="max-w-5xl mx-auto text-center">
+      <h2 class="text-3xl font-bold text-gray-800 mb-4">How SkillSwap works</h2>
+      <div class="grid grid-cols-1 md:grid-cols-3 gap-8 mt-12">
+        <div><div class="w-16 h-16 bg-indigo-600 rounded-2xl flex items-center justify-center text-white text-2xl font-bold mx-auto mb-4">1</div><h3 class="text-xl font-bold text-gray-800 mb-2">Create Profile</h3><p class="text-gray-500">List the skills you offer and want to learn.</p></div>
+        <div><div class="w-16 h-16 bg-indigo-600 rounded-2xl flex items-center justify-center text-white text-2xl font-bold mx-auto mb-4">2</div><h3 class="text-xl font-bold text-gray-800 mb-2">Connect</h3><p class="text-gray-500">Browse users and send connection requests.</p></div>
+        <div><div class="w-16 h-16 bg-indigo-600 rounded-2xl flex items-center justify-center text-white text-2xl font-bold mx-auto mb-4">3</div><h3 class="text-xl font-bold text-gray-800 mb-2">Learn & Teach</h3><p class="text-gray-500">Chat, share files, notes and grow together.</p></div>
+      </div>
+    </div>
+  </div>
+  <div class="bg-gradient-to-r from-indigo-600 to-purple-600 py-20 text-center text-white px-4">
+    <h2 class="text-4xl font-extrabold mb-4">Ready to swap your first skill?</h2>
+    <div class="flex justify-center gap-4 flex-wrap mt-8">
+      <a href="/register/" class="bg-white text-indigo-600 font-bold px-8 py-4 rounded-2xl hover:shadow-xl transition text-lg">Create Free Account →</a>
+      <a href="{% url 'login' %}" class="border-2 border-white text-white font-bold px-8 py-4 rounded-2xl hover:bg-white hover:text-indigo-600 transition text-lg">Login</a>
+    </div>
+  </div>
+</div>
+{% endif %}
+{% endblock %}

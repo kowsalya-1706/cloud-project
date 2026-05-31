@@ -1,0 +1,43 @@
+{% extends 'base.html' %}
+
+{% block title %}Messages{% endblock %}
+
+{% block content %}
+<div class="min-h-screen bg-gradient-to-br from-slate-50 to-blue-50 py-10 px-4">
+  <div class="max-w-2xl mx-auto">
+    <h1 class="text-3xl font-bold text-gray-800 mb-6">💬 Messages</h1>
+
+    {% if contacts %}
+      {% for contact in contacts %}
+      <a href="{% url 'chat:chat_room' contact.user.username %}"
+        class="flex items-center gap-4 bg-white rounded-2xl border border-gray-100 shadow-sm p-5 mb-4 hover:shadow-md transition">
+        <div class="w-12 h-12 rounded-full bg-gradient-to-br from-blue-400 to-indigo-500 flex items-center justify-center text-white font-bold text-lg flex-shrink-0">
+          {{ contact.user.username|first|upper }}
+        </div>
+        <div class="flex-1 min-w-0">
+          <p class="font-semibold text-gray-800">{{ contact.user.username }}</p>
+          <p class="text-sm text-gray-400 truncate">
+            {% if contact.last_message %}
+              {{ contact.last_message.content }}
+            {% else %}
+              Start a conversation!
+            {% endif %}
+          </p>
+        </div>
+        <span class="text-blue-500 text-xl">→</span>
+      </a>
+      {% endfor %}
+    {% else %}
+      <div class="text-center py-20">
+        <div class="text-6xl mb-4">💬</div>
+        <h3 class="text-xl font-semibold text-gray-500">No connections yet</h3>
+        <p class="text-gray-400 mt-2">Accept connect requests to start chatting</p>
+        <a href="{% url 'users:browse' %}"
+          class="inline-block mt-4 bg-blue-600 text-white px-6 py-2.5 rounded-xl font-medium hover:bg-blue-700 transition">
+          Browse Users
+        </a>
+      </div>
+    {% endif %}
+  </div>
+</div>
+{% endblock %}
